@@ -10,6 +10,6 @@ window.TABLERO_CONFIG = Object.freeze({
     slogan: 'De la Reacción a la Prevención.',
     website: 'https://www.movidasst.com/',
     academy: 'https://movidasst.org/',
-    logo: 'https://lh3.googleusercontent.com/d/1F1EETURi32f_QWBJSnrU7DOYJ_NeNLK7=s400'
+    logo: 'https://www.movidasst.com/logo-horizontal-movida-sst-plus-compact.webp'
   }
 });

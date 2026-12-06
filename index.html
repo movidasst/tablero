@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="config.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261206-9">
+  <script src="config.js?v=20261206-9"></script>
 <script defer src="https://www.movidasst.com/analytics.js?v=20261025-ga4com2"></script>
 </head>
 <body>
@@ -19,7 +19,7 @@
     <div class="auth-card">
       <div class="brand-lockup">
         <img id="authLogo" alt="La Movida SST">
-        <div><strong>Academia Movida SST</strong><small>Tablero Corporativo</small></div>
+        <div><strong>Movida SST+ Empresas</strong><small>Tablero Corporativo</small></div>
       </div>
 
       <div id="loginPanel">
@@ -64,7 +64,7 @@
           <div class="page-actions no-print"><button class="btn btn-secondary" id="refreshBtn" type="button">Actualizar datos</button></div>
         </div>
 
-        <div id="globalStatus"></div>
+        <div class="section-card no-print"><div class="section-body"><label for="reportScope">Alcance del informe</label><select id="reportScope"><option value="">Todos los cursos</option></select><div class="page-actions" style="margin-top:10px"><button id="prevPage" class="btn btn-secondary btn-small" disabled>Anterior</button><button id="nextPage" class="btn btn-secondary btn-small" disabled>Siguiente</button></div><p class="muted" id="pageStatus" role="status"></p></div></div><div id="globalStatus"></div>
         <div id="loadingBlock" class="loading hidden"><div class="spinner"></div><strong>Consultando Moodle y la información de tu empresa…</strong><div class="muted">La primera actualización puede tardar unos segundos.</div></div>
 
         <section class="view active" id="view-summary">
@@ -89,18 +89,18 @@
         </section>
 
         <section class="view" id="view-report">
-          <div class="report-print-title"><h1>Informe de avance de capacitación</h1><p id="printCompany"></p></div>
+          <div class="report-print-title"><h1>Informe de avance de capacitación</h1><p id="printCompany"></p><p id="scopePrint"></p></div>
           <div class="report-hero">
             <div class="report-summary"><h3>Informe ejecutivo</h3><p>Consolida participación, acceso, avance, calificaciones, asistencia, horas de capacitación completadas y alertas de los cursos empresariales visibles en este tablero.</p></div>
             <div class="page-actions no-print"><button class="btn btn-primary" id="printBtn" type="button">Guardar como PDF</button><button class="btn btn-secondary" id="csvBtn" type="button">Descargar CSV</button></div>
           </div>
           <div class="metric-grid" id="reportMetrics" style="margin-top:16px"></div>
-          <div class="section-card"><div class="section-head"><h2>Resumen por curso</h2></div><div class="section-body"><div class="table-wrap"><table class="data-table"><thead><tr><th>Curso</th><th>Participantes</th><th>Activos</th><th>Completados</th><th>Horas completadas</th><th>Avance prom.</th><th>Nota prom.</th><th>Asistencia</th><th>Alertas</th></tr></thead><tbody id="reportCourseBody"></tbody></table></div></div></div>
+          <div class="section-card"><div class="section-head"><h2>Resumen por curso</h2></div><div class="section-body"><div class="table-wrap"><table class="data-table"><thead><tr><th>Curso</th><th>Participantes</th><th>Activos</th><th>Aprobados</th><th>Horas aprobadas</th><th>Avance prom.</th><th>Nota prom.</th><th>Asistencia</th><th>Alertas</th></tr></thead><tbody id="reportCourseBody"></tbody></table></div></div></div>
         </section>
       </div>
     </div>
   </main>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261206-9"></script>
 </body>
 </html>
