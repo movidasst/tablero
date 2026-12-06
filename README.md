@@ -1,67 +1,24 @@
-# Tablero Corporativo · Academia Movida SST
+# Movida SST+ Empresas · Tablero corporativo
 
-Portal privado para empresas clientes de la Academia Movida SST. Permite consultar el avance de los empleados matriculados en cursos corporativos sin exponer información de otras empresas.
+Portal de lectura privada: https://tablero.movidasst.com/
 
-## Arquitectura
+Gestión administra empresas, contratos, cursos y matrículas; Moodle administra aprendizaje; Tablero informa. La autenticación de clientes utiliza cuentas, accesos y sesiones empresariales en Supabase. El servidor valida la empresa autorizada antes de consultar cualquier dato.
 
-- **Frontend:** GitHub Pages (`tablero.movidasst.com`).
-- **Autenticación:** Supabase Auth.
-- **Autorización empresarial:** `academia_empresa_usuarios`.
-- **Datos comerciales/académicos:** tablas `academia_empresas`, `academia_contratos`, `academia_cursos_empresa` y `academia_participantes_empresa` ya utilizadas por Gestión.
-- **Lectura Moodle:** Edge Function `tablero-empresa` con token de lectura Moodle en el servidor.
-- **Administración de accesos:** Edge Function `tablero-admin`, limitada a usuarios activos de `estudio_admins` con rol `admin`.
-- **Cache:** `academia_empresa_reportes_cache`, 10 minutos por empresa/curso/criterio de inactividad.
-- **Auditoría:** `academia_empresa_portal_auditoria`.
+## Identidad
+Cada asignación relaciona empresa → contrato → curso empresarial → participante → ID de usuario Moodle. El grupo Moodle pertenece a la línea de contratación y es validado en cada informe en vivo. El listado de participantes de Supabase delimita qué personas se pueden consultar. No se utiliza un grupo como fuente única de identidad.
 
-## Seguridad
+## Indicadores
+- Personas únicas del alcance visible; asignaciones persona × curso; matrículas verificadas por curso y grupo.
+- Aprobación: finalización Moodle y calificación de curso igual o superior al criterio comercial vigente.
+- Horas aprobadas: duración comercial vigente por curso aprobado (actualmente 4 h). No representan tiempo de conexión.
+- Certificado elegible no equivale a certificado emitido.
+- Calificaciones faltantes quedan fuera del promedio.
+- Informes de 60 asignaciones por página, con filtro de curso empresarial. Los indicadores, ficha individual y exportaciones corresponden al alcance/página visible, no a todo el histórico cuando hay paginación.
+- Caché por empresa, curso y página, con actualización manual e invalidación al modificar contrato, curso o participante en Supabase.
 
-El navegador no puede consultar directamente las tablas empresariales: RLS está habilitado y no existen políticas de lectura para `anon` o `authenticated`. Toda consulta pasa por la Edge Function, que resuelve las empresas autorizadas desde el `auth_user_id` de la sesión.
+La matrícula comercial dispone de 60 días por defecto cuando no hay fecha de cierre explícita. Para repetir un curso ya realizado, utilizar una edición Moodle independiente; los grupos no reinician el historial.
 
-Un usuario puede tener acceso a una o varias empresas, pero solo recibe información de las empresas asociadas en `academia_empresa_usuarios`.
+## Operación
+Crear empresa, contrato y curso en Gestión, importar participantes, validar y matricular, luego emitir acceso al responsable desde admin.html. El cliente consulta exclusivamente las empresas asignadas. No se deben compartir contraseñas entre empresas.
 
-## Flujo administrativo
-
-1. Crear empresa, contrato y curso empresarial en **Gestión**.
-2. Importar participantes y matricularlos en Moodle desde Gestión.
-3. Entrar en `/admin.html` del Tablero con una cuenta administrativa.
-4. Seleccionar empresa, indicar correo del cliente y enviar invitación.
-5. El cliente define su contraseña y entra al portal.
-
-## Información visible al cliente
-
-- participantes y matrículas;
-- cursos contratados;
-- actividad reciente / inactividad / nunca ingresó;
-- progreso por actividades;
-- actividades pendientes;
-- calificación acumulada;
-- asistencia del grupo empresarial;
-- completados;
-- alertas de seguimiento;
-- resumen por curso;
-- exportación CSV;
-- informe imprimible/guardable como PDF.
-
-## Archivos principales
-
-- `index.html`: portal del cliente.
-- `app.js`: autenticación, consulta y render del tablero.
-- `admin.html`: administración de accesos empresariales.
-- `admin.js`: invitaciones, suspensión, roles y recuperación.
-- `config.js`: URL de Supabase y publishable key.
-- `styles.css`: interfaz responsive/mobile-first.
-- `CNAME`: `tablero.movidasst.com`.
-
-## Requisitos de Supabase Auth
-
-Las URL de redirección deben permitir al menos:
-
-- `https://tablero.movidasst.com/`
-- `https://tablero.movidasst.com/?invite=1`
-- `https://tablero.movidasst.com/?reset=1`
-
-Para pruebas antes de activar el dominio se puede autorizar también `https://movidasst.github.io/tablero/`.
-
-## Principio de diseño
-
-**Gestión administra; Tablero informa.** El portal del cliente es de solo lectura sobre la operación académica y no puede matricular, desmatricular, crear cursos ni modificar datos de otras empresas.
+Pendiente de homologación con una cohorte real: verificar matrícula, grupo, evaluación, asistencia, certificados y expiración. No se crean usuarios de prueba automáticamente en producción.

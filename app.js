@@ -91,9 +91,9 @@
 
   function courseCard(row){
     const c=row.company_course||{}, s=row.summary||{};
-    const status=Number(s.alerts||0)>0?'warn':'ok';
+    const status=row.error||Number(s.alerts||0)>0?'warn':'ok';
     return `<article class="course-card">
-      <div class="course-card-top"><div><h3>${esc(c.moodle_course_name || 'Curso')}</h3><small>${esc(row.contract?.codigo || '')}${c.fecha_inicio||c.fecha_fin?` · ${esc(c.fecha_inicio||'')} → ${esc(c.fecha_fin||'')}`:''}</small></div><span class="badge ${status}">${Number(s.alerts||0)?`${num(s.alerts)} alertas`:'Sin alertas'}</span></div>
+      <div class="course-card-top"><div><h3>${esc(c.moodle_course_name || 'Curso')}</h3><small>${esc(row.contract?.codigo || '')}${c.fecha_inicio||c.fecha_fin?` · ${esc(c.fecha_inicio||'')} → ${esc(c.fecha_fin||'')}`:''}</small></div><span class="badge ${status}">${row.error?'Consulta incompleta':Number(s.alerts||0)?`${num(s.alerts)} alertas`:'Sin alertas'}</span></div>
       <div class="course-stats"><div class="course-stat"><strong>${num(s.participants)}</strong><span>Participantes</span></div><div class="course-stat"><strong>${num(s.completed)}</strong><span>Completados</span></div><div class="course-stat"><strong>${pct(s.attendance_average)}</strong><span>Asistencia</span></div></div>
       <div class="progress-wrap"><div class="progress-label"><span>Avance promedio</span><strong>${pct(s.average_progress)}</strong></div><div class="progress"><span style="width:${Math.max(0,Math.min(100,Number(s.average_progress||0)))}%"></span></div></div>
       <div class="page-actions no-print" style="margin-top:12px"><button class="btn btn-secondary btn-small" type="button" data-course-people="${esc(c.id)}">Ver empleados</button></div>
@@ -131,14 +131,22 @@
     if([...select.options].some(o=>o.value===current)) select.value=current;
   }
   function renderPeople(){
+    $('personDetail').classList.add('hidden');
     const q=String($('peopleSearch').value||'').toLowerCase().trim(); const course=$('peopleCourse').value; const status=$('peopleStatus').value;
     let rows=flattenPeople();
     if(q) rows=rows.filter(p=>[p.fullname,p.email,p.document].some(v=>String(v||'').toLowerCase().includes(q)));
     if(course) rows=rows.filter(p=>p.course_line_id===course);
     if(status==='completed') rows=rows.filter(p=>p.completed===true); else if(status==='attention') rows=rows.filter(p=>p.status==='attention'); else if(status) rows=rows.filter(p=>p.access_status===status);
-    $('peopleBody').innerHTML=rows.length?rows.map(p=>`<tr><td><span class="person-name">${esc(p.fullname)}</span><span class="person-sub">${esc(p.email||p.document||'')}</span></td><td>${esc(p.course_name)}<span class="person-sub">${esc(p.group_name)} · ${esc(p.contract_code)}</span></td><td>${accessBadge(p)}<span class="person-sub">${esc(dateFromEpoch(p.lastcourseaccess))}</span></td><td><strong>${pct(p.progress)}</strong><span class="person-sub">${p.activities_pending==null?'—':`${num(p.activities_pending)} pendientes`}</span></td><td>${pct(p.grade?.percentage)}</td><td>${attendanceValue(p)}</td><td><strong>${num(p.training_hours)} h</strong><span class="person-sub">${num(p.training_hours/Number(state.report?.hours_per_course||HOURS_PER_COURSE))} curso(s) aprobado(s)</span></td><td>${p.status==='attention'?'<span class="badge warn">Atención</span>':p.approved?'<span class="badge ok">Aprobado</span>':p.completed?'<span class="badge warn">Finalizado</span>':'<span class="badge info">En curso</span>'}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty"><strong>Sin resultados</strong>Prueba con otro filtro.</div></td></tr>`;
+    $('peopleBody').innerHTML=rows.length?rows.map(p=>`<tr><td><button type="button" class="link-btn" data-person="${esc(personKey(p))}">${esc(p.fullname)}</button><span class="person-sub">${esc(p.email||p.document||'')}</span></td><td>${esc(p.course_name)}<span class="person-sub">${esc(p.group_name)} · ${esc(p.contract_code)}</span></td><td>${accessBadge(p)}<span class="person-sub">${esc(dateFromEpoch(p.lastcourseaccess))}</span></td><td><strong>${pct(p.progress)}</strong><span class="person-sub">${p.activities_pending==null?'—':`${num(p.activities_pending)} pendientes`}</span></td><td>${pct(p.grade?.percentage)}</td><td>${attendanceValue(p)}</td><td><strong>${num(p.training_hours)} h</strong><span class="person-sub">${num(p.training_hours/Number(state.report?.hours_per_course||HOURS_PER_COURSE))} curso(s) aprobado(s)</span></td><td>${p.status==='attention'?'<span class="badge warn">Atención</span>':p.approved?'<span class="badge ok">Aprobado</span>':p.completed?'<span class="badge warn">Finalizado</span>':'<span class="badge info">En curso</span>'}</td></tr>`).join(''):`<tr><td colspan="8"><div class="empty"><strong>Sin resultados</strong>Prueba con otro filtro.</div></td></tr>`;
   }
 
+  function showPerson(key){
+    const people=flattenPeople().filter(p=>personKey(p)===key);
+    if(!people.length)return;
+    const p=people[0], target=$('personDetail');
+    target.innerHTML='<div class="section-head"><h2>'+esc(p.fullname)+'</h2><button class="link-btn" id="closePerson" type="button">Cerrar</button></div><div class="section-body"><p class="muted">'+esc(p.email||'')+' · '+esc(p.document||'')+'</p><p><strong>'+num(people.length)+' asignaciones · '+num(people.filter(x=>x.approved).length)+' aprobadas · '+num(p.training_hours)+' h aprobadas</strong></p><p class="muted">Historial del alcance y página visibles. No incluye cursos de otras empresas.</p><div class="table-wrap"><table class="data-table"><thead><tr><th>Curso / grupo</th><th>Avance</th><th>Nota</th><th>Estado</th></tr></thead><tbody>'+people.map(x=>'<tr><td>'+esc(x.course_name)+'<span class="person-sub">'+esc(x.group_name)+'</span></td><td>'+pct(x.progress)+'</td><td>'+pct(x.grade?.percentage)+'</td><td>'+accessBadge(x)+'</td></tr>').join('')+'</tbody></table></div></div>';
+    target.classList.remove('hidden'); $('closePerson').onclick=()=>target.classList.add('hidden'); target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
   function alertRow(a){ return `<div class="alert-row"><span class="alert-dot ${a.severity==='danger'?'danger':'warn'}"></span><div><strong>${esc(a.fullname)}</strong> · ${esc(a.course_name)}<div class="muted">${esc(a.message)}</div></div></div>`; }
   function renderAlerts(){
     const alerts=flattenAlerts(); $('alertCount').textContent=num(alerts.length);
@@ -152,7 +160,7 @@
   function renderReport(){
     const report=state.report||{summary:{},courses:[]}; const s=report.summary||{};
     $('metricGrid').innerHTML=metricCards(s); $('reportMetrics').innerHTML=metricCards(s); $('summaryCourseCount').textContent=`${num(report.courses?.length||0)} cursos`;
-    const cards=(report.courses||[]).map(courseCard).join(''); const empty='<div class="empty"><strong>Aún no hay participantes</strong>Cuando se incorporen y matriculen empleados desde Gestión, su avance aparecerá aquí automáticamente.</div>';
+    const cards=(report.courses||[]).map(courseCard).join(''); if(Number(s.course_errors||0)>0)globalStatus('Algunos cursos no pudieron consultarse en Moodle. Los resultados son parciales. Actualiza los datos.'); const empty='<div class="empty"><strong>Aún no hay participantes</strong>Cuando se incorporen y matriculen empleados desde Gestión, su avance aparecerá aquí automáticamente.</div>';
     $('summaryCourses').innerHTML=cards||empty; $('courseGrid').innerHTML=cards||empty; renderPeopleFilters(); renderPeople(); renderAlerts(); renderCourseReport();
   }
 
@@ -163,8 +171,8 @@
   }
 
   function csv(){
-    const rows=flattenPeople(); const header=['Empresa','Curso','Nombre','Correo','Documento','Matriculado','Último acceso','Estado acceso','Avance %','Nota %','Asistencia %','Horas acumuladas','Aprobado','Alertas']; const company=state.report?.company?.nombre||'';
-    const data=[header,...rows.map(p=>[company,p.course_name,p.fullname,p.email||'',p.document||'',p.enrolled?'Sí':'No',dateFromEpoch(p.lastcourseaccess),p.access_status||'',p.progress??'',p.grade?.percentage??'',p.attendance?.available?p.attendance.percentage:'',p.training_hours||0,p.approved?'Sí':'No',(p.alerts||[]).map(a=>a.message).join(' | ')])];
+    const rows=flattenPeople(); const header=['Empresa','Contrato','Grupo','Curso','Nombre','Correo','Documento','Matriculado','Último acceso','Estado acceso','Avance %','Nota %','Asistencia %','Horas acumuladas','Aprobado','Alertas']; const company=state.report?.company?.nombre||'';
+    const data=[header,...rows.map(p=>[company,p.contract_code,p.group_name,p.course_name,p.fullname,p.email||'',p.document||'',p.enrolled?'Sí':'No',dateFromEpoch(p.lastcourseaccess),p.access_status||'',p.progress??'',p.grade?.percentage??'',p.attendance?.available?p.attendance.percentage:'',p.training_hours||0,p.approved?'Sí':'No',(p.alerts||[]).map(a=>a.message).join(' | ')])];
     const safeCell=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}; const content='\ufeff'+data.map(row=>row.map(safeCell).join(';')).join('\r\n'); const blob=new Blob([content],{type:'text/csv;charset=utf-8'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='avance-'+(company.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'empresa')+'-pagina-'+(state.page+1)+'.csv'; a.click(); URL.revokeObjectURL(url);
   }
 
@@ -202,7 +210,7 @@
   $('refreshBtn').addEventListener('click',()=>loadDashboard(true));
   $('companySwitch').addEventListener('change',async e=>{state.companyId=e.target.value;state.scope='';state.page=0;state.report=null;renderReport();renderScope();localStorage.setItem('tablero_empresa',state.companyId);renderCompanySwitch();await loadDashboard(false);});
   document.querySelector('.bottom-nav').addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view);});
-  document.addEventListener('click',e=>{const open=e.target.closest('[data-open-view]');if(open)setView(open.dataset.openView);const course=e.target.closest('[data-course-people]');if(course){state.scope=course.dataset.coursePeople;state.page=0;loadDashboard(false);setView('people');}});
+  document.addEventListener('click',e=>{const person=e.target.closest('[data-person]');if(person)showPerson(person.dataset.person);const open=e.target.closest('[data-open-view]');if(open)setView(open.dataset.openView);const course=e.target.closest('[data-course-people]');if(course){state.scope=course.dataset.coursePeople;state.page=0;loadDashboard(false);setView('people');}});
   ['peopleSearch','peopleCourse','peopleStatus'].forEach(id=>$(id).addEventListener(id==='peopleSearch'?'input':'change',renderPeople));
   $('csvBtn').addEventListener('click',csv); $('printBtn').addEventListener('click',()=>window.print());
 
