@@ -1,4 +1,4 @@
-name: Validate and deploy tablero
+name: Validar tablero empresarial
 
 on:
   push:
@@ -7,11 +7,9 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: tablero-validation
   cancel-in-progress: true
 
 jobs:
@@ -35,22 +33,3 @@ jobs:
           grep -q 'noindex,nofollow' index.html
           grep -q 'noindex,nofollow' admin.html
           grep -q 'tablero.movidasst.com' CNAME
-
-  deploy:
-    needs: validate
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
