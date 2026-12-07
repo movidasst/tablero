@@ -64,7 +64,7 @@
           <div class="page-actions no-print"><button class="btn btn-secondary" id="refreshBtn" type="button">Actualizar datos</button></div>
         </div>
 
-        <div class="section-card no-print"><div class="section-body"><label for="reportScope">Alcance del informe</label><select id="reportScope"><option value="">Todos los cursos</option></select><div class="page-actions" style="margin-top:10px"><button id="prevPage" class="btn btn-secondary btn-small" disabled>Anterior</button><button id="nextPage" class="btn btn-secondary btn-small" disabled>Siguiente</button></div><p class="muted" id="pageStatus" role="status"></p></div></div><div id="globalStatus"></div>
+        <div class="section-card no-print"><div class="section-body"><label for="reportScope">Alcance del informe</label><select id="reportScope"><option value="">Todos los cursos</option></select><div class="page-actions" style="margin-top:10px"><button id="prevPage" class="btn btn-secondary btn-small" disabled>Anterior</button><button id="nextPage" class="btn btn-secondary btn-small" disabled>Siguiente</button></div><p class="muted" id="scopeTotals"></p><p class="muted" id="pageStatus" role="status"></p></div></div><div id="globalStatus"></div>
         <div id="loadingBlock" class="loading hidden"><div class="spinner"></div><strong>Consultando Moodle y la información de tu empresa…</strong><div class="muted">La primera actualización puede tardar unos segundos.</div></div>
 
         <section class="view active" id="view-summary">
@@ -79,7 +79,7 @@
 
         <section class="view" id="view-people"><div class="section-card hidden" id="personDetail"></div>
           <div class="section-card"><div class="section-head"><h2>Empleados y avance</h2></div><div class="section-body">
-            <div class="filters no-print"><input id="peopleSearch" type="search" placeholder="Buscar por nombre, correo o documento"><select id="peopleCourse"><option value="">Todos los cursos</option></select><select id="peopleStatus"><option value="">Todos los estados</option><option value="active">Activo</option><option value="inactive">Inactivo</option><option value="never">Nunca ingresó</option><option value="completed">Completado</option><option value="attention">Requiere atención</option></select></div>
+            <div class="filters no-print"><input id="peopleSearch" type="search" placeholder="Buscar por nombre, correo o documento"><select id="peopleCourse"><option value="">Todos los cursos</option></select><select id="peopleArea" aria-label="Área"><option value="">Todas las áreas</option></select><select id="peoplePosition" aria-label="Cargo"><option value="">Todos los cargos</option></select><select id="peopleRegion" aria-label="Sede"><option value="">Todas las sedes</option></select><select id="peopleStatus"><option value="">Todos los estados</option><option value="active">Activo</option><option value="inactive">Inactivo</option><option value="never">Nunca ingresó</option><option value="completed">Finalizado</option><option value="approved">Aprobado</option><option value="attention">Requiere atención</option></select></div>
             <div class="table-wrap"><table class="data-table"><thead><tr><th>Persona</th><th>Curso</th><th>Acceso</th><th>Avance</th><th>Nota</th><th>Asistencia</th><th>Horas acum.</th><th>Estado</th></tr></thead><tbody id="peopleBody"></tbody></table></div>
           </div></div>
         </section>
@@ -92,7 +92,7 @@
           <div class="report-print-title"><h1>Informe de avance de capacitación</h1><p id="printCompany"></p><p id="scopePrint"></p></div>
           <div class="report-hero">
             <div class="report-summary"><h3>Informe ejecutivo</h3><p>Consolida participación, acceso, avance, calificaciones, asistencia, horas de capacitación completadas y alertas de los cursos empresariales visibles en este tablero.</p></div>
-            <div class="page-actions no-print"><button class="btn btn-primary" id="printBtn" type="button">Guardar como PDF</button><button class="btn btn-secondary" id="csvBtn" type="button">Descargar CSV</button></div>
+            <div class="page-actions no-print"><button class="btn btn-primary" id="printBtn" type="button">Guardar como PDF</button><button class="btn btn-secondary" id="csvBtn" type="button">CSV de esta página</button><button class="btn btn-primary" id="fullCsvBtn" type="button">CSV consolidado</button><p id="consolidateStatus" role="status" class="muted"></p></div>
           </div>
           <div class="metric-grid" id="reportMetrics" style="margin-top:16px"></div>
           <div class="section-card"><div class="section-head"><h2>Resumen por curso</h2></div><div class="section-body"><div class="table-wrap"><table class="data-table"><thead><tr><th>Curso</th><th>Participantes</th><th>Activos</th><th>Aprobados</th><th>Horas aprobadas</th><th>Avance prom.</th><th>Nota prom.</th><th>Asistencia</th><th>Alertas</th></tr></thead><tbody id="reportCourseBody"></tbody></table></div></div></div>
@@ -101,6 +101,6 @@
     </div>
   </main>
 
-  <script src="app.js?v=20261206-10"></script>
+  <script src="app.js?v=20261207-11"></script>
 </body>
 </html>
